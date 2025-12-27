@@ -1,0 +1,90 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বাংলা AI</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#f1f5f9;
+  display:flex;
+  justify-content:center;
+  margin-top:40px;
+}
+.box{
+  width:420px;
+  background:white;
+  border-radius:10px;
+  padding:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+#chat{
+  height:320px;
+  overflow-y:auto;
+  border:1px solid #ddd;
+  padding:10px;
+  margin-bottom:10px;
+}
+.user{color:#2563eb;margin:6px 0}
+.bot{color:#16a34a;margin:6px 0}
+input{
+  width:75%;
+  padding:8px;
+}
+button{
+  width:22%;
+  padding:8px;
+}
+</style>
+</head>
+
+<body>
+<div class="box">
+  <h3>🤖 বাংলা AI</h3>
+  <div id="chat"></div>
+  <input id="msg" placeholder="বাংলায় লিখুন..." />
+  <button onclick="send()">Send</button>
+</div>
+
+<script>
+const OPENAI_API_KEY = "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"; // ⚠️ Public হলে সবাই দেখবে
+
+async function send(){
+  const input = document.getElementById("msg");
+  const chat = document.getElementById("chat");
+  const text = input.value.trim();
+  if(!text) return;
+
+  chat.innerHTML += `<div class="user">আপনি: ${text}</div>`;
+  input.value = "";
+
+  try{
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + OPENAI_API_KEY
+      },
+      body: JSON.stringify({
+        model: "gpt-3.5-turbo",
+        messages: [
+          { role: "system", content: "তুমি একজন বাংলা AI সহকারী। সব উত্তর বাংলায় দাও।" },
+          { role: "user", content: text }
+        ],
+        max_tokens: 300
+      })
+    });
+
+    const data = await res.json();
+    chat.innerHTML += `<div class="bot">AI: ${data.choices[0].message.content}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+
+  }catch(e){
+    chat.innerHTML += `<div class="bot">AI: সমস্যা হয়েছে</div>`;
+  }
+}
+</script>
+</body>
+</html>
